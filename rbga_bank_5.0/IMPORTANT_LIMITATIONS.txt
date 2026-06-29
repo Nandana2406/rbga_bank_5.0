@@ -1,0 +1,34 @@
+
+IMPORTANT LIMITATIONS (FOR ACADEMIC PROJECT) — v3.0
+
+1. OTP is console-based, not real SMS/Email (printed to the terminal
+   running `python app.py` — required for transfers ≥ ₹10,000)
+2. No real payment gateway integration (Add Money is simulated)
+3. No encryption for sensitive banking data at rest
+4. Fraud detection is not implemented (rule-based or AI/ML)
+5. No real KYC verification APIs (Aadhaar/PAN not connected)
+6. No scalability (single-server app)
+7. No authentication hardening beyond OTP step-up (no real 2FA/JWT)
+8. Audit logging exists (Account Activity page) but is not compliance-grade
+9. No production-grade database optimization
+10. No regulatory compliance (RBI, PCI-DSS)
+11. Virtual debit cards are not linked to any real card network
+12. FD/RD interest calculations are simplified, not bank-grade actuarial math
+
+IMPORTANT LIMITATIONS — v5.0 additions
+
+13. The "RBGA AI Assistant" is a local, rule-based keyword matcher — it is
+    not a large language model and does not call any external AI API.
+14. "Face ID / Touch ID" quick-login is a UI simulation backed by a
+    browser cookie + hashed device token. It is not real WebAuthn/biometric
+    hardware authentication and should not be treated as such.
+15. Smart Invest Hub prices are a deterministic, locally-computed
+    simulation — there is no real market data feed, brokerage, or
+    securities settlement involved.
+16. Eco Banking's carbon-footprint figures are illustrative estimates from
+    fixed category factors, not a certified carbon-accounting methodology.
+17. Voice Banking uses the browser's built-in Web Speech API (Chrome/Edge)
+    and only works over localhost or HTTPS — there is no server-side
+    speech recognition.
+
+This project is for demonstration purposes only.

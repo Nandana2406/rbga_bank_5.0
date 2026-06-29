@@ -1,0 +1,122 @@
+<aside class="app-sidebar" id="appSidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <span class="brand__mark"><i class="fa-solid fa-building-columns"></i></span>
+    <span class="brand__name">RBGA <span>Bank</span></span>
+  </div>
+
+  <!-- User card -->
+  <div class="sidebar-user">
+    <div class="sidebar-user__avatar">{{ user.full_name[0] | upper }}</div>
+    <div class="sidebar-user__info">
+      <strong>{{ user.full_name }}</strong>
+      <span>{{ user.account_number }}</span>
+    </div>
+  </div>
+
+  <!-- Nav groups -->
+  <nav class="sidebar-nav">
+
+    <div class="snav__group">
+      <span class="snav__label">Overview</span>
+      <a href="{{ url_for('dashboard') }}" class="snav__link {{ 'snav__link--active' if active=='dashboard' }}">
+        <i class="fa-solid fa-gauge-high"></i> <span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('analytics') }}" class="snav__link {{ 'snav__link--active' if active=='analytics' }}">
+        <i class="fa-solid fa-chart-pie"></i> <span>Analytics</span>
+      </a>
+      <a href="{{ url_for('notifications') }}" class="snav__link {{ 'snav__link--active' if active=='notifications' }}">
+        <i class="fa-solid fa-bell"></i> <span>Notifications</span>
+      </a>
+    </div>
+
+    <div class="snav__group">
+      <span class="snav__label">Money</span>
+      <a href="{{ url_for('transfer') }}" class="snav__link {{ 'snav__link--active' if active=='transfer' }}">
+        <i class="fa-solid fa-paper-plane"></i> <span>Send Money</span>
+      </a>
+      <a href="{{ url_for('add_money') }}" class="snav__link {{ 'snav__link--active' if active=='add_money' }}">
+        <i class="fa-solid fa-circle-plus"></i> <span>Add Money</span>
+      </a>
+      <a href="{{ url_for('transaction_history') }}" class="snav__link {{ 'snav__link--active' if active=='transactions' }}">
+        <i class="fa-solid fa-receipt"></i> <span>Transactions</span>
+      </a>
+      <a href="{{ url_for('transfer_history') }}" class="snav__link {{ 'snav__link--active' if active=='transfer_history' }}">
+        <i class="fa-solid fa-clock-rotate-left"></i> <span>Transfer History</span>
+      </a>
+      <a href="{{ url_for('beneficiaries') }}" class="snav__link {{ 'snav__link--active' if active=='beneficiaries' }}">
+        <i class="fa-solid fa-users"></i> <span>Beneficiaries</span>
+      </a>
+    </div>
+
+    <div class="snav__group">
+      <span class="snav__label">Products</span>
+      <a href="{{ url_for('fixed_deposits') }}" class="snav__link {{ 'snav__link--active' if active=='fixed_deposits' }}">
+        <i class="fa-solid fa-piggy-bank"></i> <span>Fixed Deposits</span>
+      </a>
+      <a href="{{ url_for('recurring_deposits') }}" class="snav__link {{ 'snav__link--active' if active=='recurring_deposits' }}">
+        <i class="fa-solid fa-calendar-days"></i> <span>Recurring Deposits</span>
+      </a>
+      <a href="{{ url_for('cards') }}" class="snav__link {{ 'snav__link--active' if active=='cards' }}">
+        <i class="fa-solid fa-credit-card"></i> <span>Cards</span>
+      </a>
+      <a href="{{ url_for('loans') }}" class="snav__link {{ 'snav__link--active' if active=='loans' }}">
+        <i class="fa-solid fa-hand-holding-dollar"></i> <span>Loans</span>
+      </a>
+      <a href="{{ url_for('bill_payments') }}" class="snav__link {{ 'snav__link--active' if active=='bill_payments' }}">
+        <i class="fa-solid fa-file-invoice-dollar"></i> <span>Bill Payments</span>
+      </a>
+      <a href="{{ url_for('upi_qr') }}" class="snav__link {{ 'snav__link--active' if active=='upi_qr' }}">
+        <i class="fa-solid fa-qrcode"></i> <span>UPI / QR Code</span>
+      </a>
+      <a href="{{ url_for('cheques') }}" class="snav__link {{ 'snav__link--active' if active=='cheques' }}">
+        <i class="fa-solid fa-money-check"></i> <span>Cheques</span>
+      </a>
+      <a href="{{ url_for('savings_goals') }}" class="snav__link {{ 'snav__link--active' if active=='savings_goals' }}">
+        <i class="fa-solid fa-bullseye"></i> <span>Savings Goals</span>
+      </a>
+    </div>
+
+    <div class="snav__group">
+      <span class="snav__label">Futuristic <i class="fa-solid fa-bolt" style="color:var(--gold-400);"></i></span>
+      <a href="{{ url_for('ai_assistant') }}" class="snav__link {{ 'snav__link--active' if active=='ai_assistant' }}">
+        <i class="fa-solid fa-robot"></i> <span>AI Assistant</span>
+      </a>
+      <a href="{{ url_for('invest') }}" class="snav__link {{ 'snav__link--active' if active=='invest' }}">
+        <i class="fa-solid fa-chart-line"></i> <span>Smart Invest</span>
+      </a>
+      <a href="{{ url_for('eco_banking') }}" class="snav__link {{ 'snav__link--active' if active=='eco_banking' }}">
+        <i class="fa-solid fa-leaf"></i> <span>Eco Banking</span>
+      </a>
+    </div>
+
+    <div class="snav__group">
+      <span class="snav__label">Account</span>
+      <a href="{{ url_for('upload') }}" class="snav__link {{ 'snav__link--active' if active=='upload' }}">
+        <i class="fa-solid fa-file-shield"></i> <span>KYC Documents</span>
+      </a>
+      <a href="{{ url_for('activity') }}" class="snav__link {{ 'snav__link--active' if active=='activity' }}">
+        <i class="fa-solid fa-shield-halved"></i> <span>Account Activity</span>
+      </a>
+      <a href="{{ url_for('support') }}" class="snav__link {{ 'snav__link--active' if active=='support' }}">
+        <i class="fa-solid fa-headset"></i> <span>Support</span>
+      </a>
+      <a href="{{ url_for('profile') }}" class="snav__link {{ 'snav__link--active' if active=='profile' }}">
+        <i class="fa-solid fa-user"></i> <span>Profile</span>
+      </a>
+    </div>
+
+  </nav>
+
+  <!-- Bottom actions -->
+  <div class="sidebar-bottom">
+    <a href="{{ url_for('change_password') }}" class="sidebar-bottom__link">
+      <i class="fa-solid fa-key"></i> <span>Change Password</span>
+    </a>
+    <a href="{{ url_for('logout') }}" class="sidebar-bottom__link sidebar-bottom__link--danger">
+      <i class="fa-solid fa-right-from-bracket"></i> <span>Log out</span>
+    </a>
+  </div>
+
+</aside>

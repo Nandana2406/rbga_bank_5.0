@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — RBGA Bank{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% set active = "dashboard" %}{% include "_sidebar.html" %}
+
+  <div class="app-body">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar__greeting">
+          <span class="topbar__time" id="liveTime"></span>
+          <span class="topbar__sep">·</span>
+          <span>Welcome back, <strong>{{ user.full_name.split(' ')[0] }}</strong></span>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <span class="kyc-badge kyc-badge--{{ 'verified' if user.kyc_status == 'Verified' else 'review' if user.kyc_status == 'Under Review' else 'pending' }}">
+          <i class="fa-solid fa-shield-halved"></i> KYC {{ user.kyc_status }}
+        </span>
+        <a href="{{ url_for('notifications') }}" class="topbar__icon-btn" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+        </a>
+        <a href="{{ url_for('profile') }}" class="topbar__avatar">{{ user.full_name[0] | upper }}</a>
+      </div>
+    </header>
+
+    <main class="app-main">
+
+      <!-- HERO BALANCE ROW -->
+      <section class="balance-hero">
+        <div class="balance-hero__card">
+          <div class="balance-hero__label">
+            <i class="fa-solid fa-wallet"></i> Available Balance
+          </div>
+          <div class="balance-hero__amount">₹{{ "%.2f"|format(user.balance) }}</div>
+          <div class="balance-hero__meta">
+            <span><i class="fa-solid fa-building-columns"></i> {{ user.account_type }} Account</span>
+            <span class="balance-hero__ifsc">IFSC: RBGA0001234</span>
+          </div>
+          <div class="balance-hero__shine"></div>
+        </div>
+
+        <div class="balance-hero__stats">
+          <div class="bstat bstat--credit">
+            <div class="bstat__icon"><i class="fa-solid fa-arrow-down-long"></i></div>
+            <div class="bstat__body">
+              <span class="bstat__label">Month Credits</span>
+              <span class="bstat__value">+₹{{ "%.2f"|format(month_credit) }}</span>
+            </div>
+          </div>
+          <div class="bstat bstat--debit">
+            <div class="bstat__icon"><i class="fa-solid fa-arrow-up-long"></i></div>
+            <div class="bstat__body">
+              <span class="bstat__label">Month Debits</span>
+              <span class="bstat__value">-₹{{ "%.2f"|format(month_debit) }}</span>
+            </div>
+          </div>
+          <div class="bstat">
+            <div class="bstat__icon"><i class="fa-solid fa-piggy-bank"></i></div>
+            <div class="bstat__body">
+              <span class="bstat__label">Active Deposits</span>
+              <span class="bstat__value">{{ active_fds }} FD · {{ active_rds }} RD</span>
+            </div>
+          </div>
+          <div class="bstat">
+            <div class="bstat__icon"><i class="fa-solid fa-credit-card"></i></div>
+            <div class="bstat__body">
+              <span class="bstat__label">Virtual Cards</span>
+              <span class="bstat__value">{{ card_count }} Issued</span>
+            </div>
+          </div>
+          {% if pending_loans > 0 %}
+          <div class="bstat bstat--alert">
+            <div class="bstat__icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+            <div class="bstat__body">
+              <span class="bstat__label">Pending Loans</span>
+              <span class="bstat__value">{{ pending_loans }} Application{{ 's' if pending_loans > 1 }}</span>
+            </div>
+          </div>
+          {% endif %}
+          {% if open_tickets > 0 %}
+          <div class="bstat bstat--alert">
+            <div class="bstat__icon"><i class="fa-solid fa-headset"></i></div>
+            <div class="bstat__body">
+              <span class="bstat__label">Open Tickets</span>
+              <span class="bstat__value">{{ open_tickets }} Ticket{{ 's' if open_tickets > 1 }}</span>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- FUTURISTIC BANKING PROMO STRIP -->
+      <section class="section-block">
+        <div class="section-block__head">
+          <h2 class="section-block__title">Futuristic Banking <i class="fa-solid fa-sparkles" style="color:var(--gold-500);font-size:0.8em;"></i></h2>
+        </div>
+        <div class="future-strip">
+          <div class="future-card">
+            <span class="future-card__badge">NEW</span>
+            <div class="future-card__icon"><i class="fa-solid fa-robot"></i></div>
+            <h4>RBGA AI Assistant</h4>
+            <p>Ask about your balance, transactions, or anything else — anytime, on any page.</p>
+            <a href="{{ url_for('ai_assistant') }}">Chat now <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="future-card">
+            <span class="future-card__badge">NEW</span>
+            <div class="future-card__icon"><i class="fa-solid fa-chart-line"></i></div>
+            <h4>Smart Invest Hub</h4>
+            <p>Buy and sell virtual Gold, Index Funds & Bonds with live simulated pricing.</p>
+            <a href="{{ url_for('invest') }}">Start investing <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="future-card">
+            <span class="future-card__badge">NEW</span>
+            <div class="future-card__icon"><i class="fa-solid fa-leaf"></i></div>
+            <h4>Eco Banking</h4>
+            <p>See the estimated carbon footprint of your spending, plus tips to go greener.</p>
+            <a href="{{ url_for('eco_banking') }}">View my footprint <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK ACTIONS -->
+      <section class="section-block">
+        <div class="section-block__head">
+          <h2 class="section-block__title">Quick Actions</h2>
+        </div>
+        <div class="qa-tabs">
+          <button type="button" class="qa-tab is-active" data-tab="money">Money</button>
+          <button type="button" class="qa-tab" data-tab="products">Products</button>
+          <button type="button" class="qa-tab" data-tab="futuristic">Futuristic</button>
+        </div>
+
+        <div class="action-grid qa-panel is-active" data-panel="money">
+          <a href="{{ url_for('transfer') }}" class="action-tile action-tile--primary">
+            <div class="action-tile__icon"><i class="fa-solid fa-paper-plane"></i></div>
+            <span>Send Money</span>
+          </a>
+          <a href="{{ url_for('add_money') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-circle-plus"></i></div>
+            <span>Add Money</span>
+          </a>
+          <a href="{{ url_for('bill_payments') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <span>Pay Bills</span>
+          </a>
+          <a href="{{ url_for('upi_qr') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-qrcode"></i></div>
+            <span>UPI / QR</span>
+          </a>
+          <a href="{{ url_for('download_statement') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-download"></i></div>
+            <span>Statement</span>
+          </a>
+        </div>
+
+        <div class="action-grid qa-panel" data-panel="products">
+          <a href="{{ url_for('fixed_deposits') }}" class="action-tile action-tile--primary">
+            <div class="action-tile__icon"><i class="fa-solid fa-piggy-bank"></i></div>
+            <span>Fixed Deposit</span>
+          </a>
+          <a href="{{ url_for('cards') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-credit-card"></i></div>
+            <span>Cards</span>
+          </a>
+          <a href="{{ url_for('loans') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+            <span>Loans</span>
+          </a>
+          <a href="{{ url_for('savings_goals') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-bullseye"></i></div>
+            <span>Savings Goals</span>
+          </a>
+          <a href="{{ url_for('cheques') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-money-check"></i></div>
+            <span>Cheques</span>
+          </a>
+        </div>
+
+        <div class="action-grid qa-panel" data-panel="futuristic">
+          <a href="{{ url_for('ai_assistant') }}" class="action-tile action-tile--primary">
+            <div class="action-tile__icon"><i class="fa-solid fa-robot"></i></div>
+            <span>AI Assistant</span>
+          </a>
+          <a href="{{ url_for('invest') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-chart-line"></i></div>
+            <span>Smart Invest</span>
+          </a>
+          <a href="{{ url_for('eco_banking') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-leaf"></i></div>
+            <span>Eco Banking</span>
+          </a>
+          <a href="{{ url_for('transfer') }}" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-microphone-lines"></i></div>
+            <span>Voice Transfer</span>
+          </a>
+          <a href="{{ url_for('profile') }}#trusted-devices" class="action-tile">
+            <div class="action-tile__icon"><i class="fa-solid fa-fingerprint"></i></div>
+            <span>Face ID Setup</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS + INSIGHTS ROW -->
+      <div class="content-row">
+
+        <!-- RECENT TRANSACTIONS -->
+        <section class="section-block content-row__main">
+          <div class="section-block__head">
+            <h2 class="section-block__title">Recent Transactions</h2>
+            <a href="{{ url_for('transaction_history') }}" class="section-block__link">View all <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="txn-list">
+            {% if transactions %}
+              {% for txn in transactions %}
+              <div class="txn-row">
+                <div class="txn-left">
+                  <div class="txn-icon txn-icon--{{ txn.txn_type }}">
+                    <i class="fa-solid {{ 'fa-arrow-down' if txn.txn_type == 'credit' else 'fa-arrow-up' }}"></i>
+                  </div>
+                  <div class="txn-desc">
+                    <strong>{{ txn.description }}</strong>
+                    <span>{{ txn.category }} · {{ txn.created_at.strftime('%d %b %Y') }}</span>
+                  </div>
+                </div>
+                <div class="txn-amount txn-amount--{{ txn.txn_type }}">
+                  {{ '+' if txn.txn_type == 'credit' else '-' }}₹{{ "%.2f"|format(txn.amount) }}
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty-state">
+                <i class="fa-solid fa-receipt"></i>
+                <p>No transactions yet</p>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <!-- SIDEBAR CARDS -->
+        <aside class="content-row__side">
+
+          <!-- KYC STATUS -->
+          <section class="section-block">
+            <div class="section-block__head">
+              <h2 class="section-block__title">Account Status</h2>
+            </div>
+            <div class="status-row">
+              <div class="status-item">
+                <span class="status-dot status-dot--{{ 'green' if user.kyc_status == 'Verified' else 'amber' }}"></span>
+                <span>KYC {{ user.kyc_status }}</span>
+              </div>
+              <div class="status-item">
+                <span class="status-dot status-dot--green"></span>
+                <span>Account Active</span>
+              </div>
+              <div class="status-item">
+                <span class="status-dot status-dot--{{ 'green' if doc_count > 0 else 'amber' }}"></span>
+                <span>{{ doc_count }} Document{{ 's' if doc_count != 1 }} Uploaded</span>
+              </div>
+            </div>
+            <a href="{{ url_for('upload') }}" class="btn btn--ghost btn--sm" style="margin-top:16px;width:100%;justify-content:center;">
+              <i class="fa-solid fa-file-shield"></i> Manage KYC
+            </a>
+          </section>
+
+          <!-- SAVINGS GOALS NUDGE -->
+          <section class="section-block nudge-card">
+            <div class="nudge-card__icon"><i class="fa-solid fa-bullseye"></i></div>
+            <div class="nudge-card__body">
+              <strong>Set a savings goal</strong>
+              <p>Track your financial milestones with smart goal tracking.</p>
+              <a href="{{ url_for('savings_goals') }}" class="btn btn--gold btn--sm">Get started</a>
+            </div>
+          </section>
+
+          <!-- ANALYTICS SHORTCUT -->
+          <section class="section-block nudge-card nudge-card--dark">
+            <div class="nudge-card__icon"><i class="fa-solid fa-chart-pie"></i></div>
+            <div class="nudge-card__body">
+              <strong>Spending analytics</strong>
+              <p>See where your money goes with detailed breakdowns.</p>
+              <a href="{{ url_for('analytics') }}" class="btn btn--ghost btn--sm">View insights</a>
+            </div>
+          </section>
+
+        </aside>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// Live clock
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const el = document.getElementById('liveTime');
+  if (el) el.textContent = h + ':' + m;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Sidebar toggle
+const toggle = document.getElementById('sidebarToggle');
+const shell = document.querySelector('.app-shell');
+if (toggle && shell) {
+  toggle.addEventListener('click', () => shell.classList.toggle('sidebar--collapsed'));
+}
+
+// Quick Actions tabs
+document.querySelectorAll('.qa-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.qa-tab').forEach((t) => t.classList.remove('is-active'));
+    document.querySelectorAll('.qa-panel').forEach((p) => p.classList.remove('is-active'));
+    tab.classList.add('is-active');
+    const panel = document.querySelector('.qa-panel[data-panel="' + tab.dataset.tab + '"]');
+    if (panel) panel.classList.add('is-active');
+  });
+});
+</script>
+{% endblock %}

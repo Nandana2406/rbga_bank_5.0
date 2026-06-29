@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Recurring Deposits — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "recurring_deposits" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Recurring Deposits</h1><p>Save a fixed amount every month and earn interest.</p></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>Open a new Recurring Deposit</h3></div>
+        <form method="POST" action="{{ url_for('recurring_deposits') }}">
+          <div class="form-group">
+            <label for="monthly_amount">Monthly installment (₹)</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-indian-rupee-sign field-icon"></i>
+              <input type="number" id="monthly_amount" name="monthly_amount" min="100" step="50" required placeholder="Min ₹100">
+            </div>
+            <small style="color:var(--slate-500);">Available balance: ₹{{ "%.2f"|format(user.balance) }}</small>
+          </div>
+          <div class="form-group">
+            <label for="tenure_months">Tenure</label>
+            <select id="tenure_months" name="tenure_months" required style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.95rem;background:white;">
+              {% for months, rate in rates.items() %}
+              <option value="{{ months }}">{{ months }} months — {{ rate }}% p.a.</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn--navy" style="width:100%;">
+            <i class="fa-solid fa-calendar-days"></i> Open Recurring Deposit
+          </button>
+        </form>
+        <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;margin-top:16px;font-size:0.85rem;color:var(--slate-600);line-height:1.7;">
+          <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+          The first installment is debited immediately when you open the RD.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>My Recurring Deposits</h3></div>
+        {% if deposits %}
+          {% for rd in deposits %}
+          <div style="border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>{{ rd.rd_number }}</strong>
+              <span class="status-pill {{ 'status-pill--verified' if rd.status=='Matured' else 'status-pill--review' if rd.status=='Active' else '' }}">
+                {{ rd.status }}
+              </span>
+            </div>
+            <div style="font-size:0.88rem;color:var(--slate-600);">
+              Monthly: <strong>₹{{ "%.2f"|format(rd.monthly_amount) }}</strong> ·
+              Rate: <strong>{{ rd.interest_rate }}%</strong> ·
+              Installments: <strong>{{ rd.installments_paid }}/{{ rd.tenure_months }}</strong>
+            </div>
+            <div style="font-size:0.88rem;color:var(--green-600);margin-top:4px;">
+              Est. maturity value: <strong>₹{{ "%.2f"|format(rd.maturity_amount) }}</strong> on {{ rd.maturity_date.strftime('%d %b %Y') }}
+            </div>
+            {% if rd.status == 'Active' %}
+            <form method="POST" action="{{ url_for('pay_rd_installment', rd_id=rd.id) }}" style="margin-top:10px;">
+              <button type="submit" class="btn btn--ghost btn--sm">
+                <i class="fa-solid fa-circle-plus"></i> Pay next installment (₹{{ "%.2f"|format(rd.monthly_amount) }})
+              </button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--slate-500);font-size:0.9rem;padding:20px 0;">No Recurring Deposits yet. Open one to build a savings habit.</p>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+-- =====================================================
+-- This file is now obsolete as of v3.0.
+--
+-- The tables that used to be stubbed here (roles,
+-- audit_logs, otp_verifications, fixed_deposits,
+-- recurring_deposits) have been properly defined with
+-- correct columns, foreign keys, and indexes directly
+-- inside schema.sql.
+--
+-- Just run schema.sql -- you don't need this file.
+--     mysql -u root -p < schema.sql
+-- =====================================================

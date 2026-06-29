@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Cards — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "cards" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>My Cards</h1><p>Manage your virtual debit cards.</p></div>
+      <form method="POST" action="{{ url_for('cards') }}">
+        <input type="hidden" name="action" value="issue">
+        <button type="submit" class="btn btn--gold btn--sm"><i class="fa-solid fa-plus"></i> Issue new card</button>
+      </form>
+    </div>
+
+    {% if cards %}
+    <div class="summary-grid">
+      {% for card in cards %}
+      <div class="summary-card {{ 'summary-card--balance' if not card.is_frozen else '' }}"
+           style="{{ 'opacity:0.6;filter:grayscale(60%);' if card.is_frozen else '' }}">
+        <div class="summary-card__label">
+          <i class="fa-solid fa-credit-card"></i> {{ card.card_type }}
+          {% if card.is_frozen %}<span style="color:var(--red-600);font-weight:700;"> · FROZEN</span>{% endif %}
+        </div>
+        <div class="summary-card__value" style="font-size:1.3rem;letter-spacing:2px;">
+          •••• •••• •••• {{ card.card_number[-4:] }}
+        </div>
+        <div class="summary-card__sub">
+          {{ card.card_holder }} · Exp {{ "%02d"|format(card.expiry_month) }}/{{ card.expiry_year }}
+        </div>
+        <div class="summary-card__sub">Daily limit: ₹{{ "%.0f"|format(card.daily_limit) }}</div>
+        <form method="POST" action="{{ url_for('cards') }}" style="margin-top:12px;">
+          <input type="hidden" name="action" value="toggle_freeze">
+          <input type="hidden" name="card_id" value="{{ card.id }}">
+          <button type="submit" class="btn {{ 'btn--gold' if card.is_frozen else 'btn--ghost' }} btn--sm" style="width:100%;">
+            <i class="fa-solid {{ 'fa-snowflake' if not card.is_frozen else 'fa-fire' }}"></i>
+            {{ 'Freeze card' if not card.is_frozen else 'Unfreeze card' }}
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel" style="text-align:center;padding:50px 20px;">
+      <i class="fa-solid fa-credit-card" style="font-size:2.5rem;margin-bottom:16px;display:block;color:var(--blue-600);"></i>
+      <p style="color:var(--slate-500);">You don't have any virtual cards yet.</p>
+      <form method="POST" action="{{ url_for('cards') }}" style="margin-top:16px;">
+        <input type="hidden" name="action" value="issue">
+        <button type="submit" class="btn btn--navy"><i class="fa-solid fa-plus"></i> Issue your first card</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="panel" style="margin-top:24px;">
+      <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;font-size:0.85rem;color:var(--slate-600);line-height:1.7;">
+        <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+        Virtual cards are for demo purposes — they aren't linked to real card
+        networks. Up to 3 cards per account. The CVV is shown once when a
+        card is issued and is hashed in storage, just like a real password.
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Fixed Deposits — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "fixed_deposits" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Fixed Deposits</h1><p>Lock in your savings and earn guaranteed interest.</p></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>Open a new Fixed Deposit</h3></div>
+        <form method="POST" action="{{ url_for('fixed_deposits') }}">
+          <div class="form-group">
+            <label for="principal">Deposit amount (₹)</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-indian-rupee-sign field-icon"></i>
+              <input type="number" id="principal" name="principal" min="1000" step="100" required placeholder="Min ₹1,000">
+            </div>
+            <small style="color:var(--slate-500);">Available balance: ₹{{ "%.2f"|format(user.balance) }}</small>
+          </div>
+          <div class="form-group">
+            <label for="tenure_months">Tenure</label>
+            <select id="tenure_months" name="tenure_months" required style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.95rem;background:white;">
+              {% for months, rate in rates.items() %}
+              <option value="{{ months }}">{{ months }} months — {{ rate }}% p.a.</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn--navy" style="width:100%;">
+            <i class="fa-solid fa-piggy-bank"></i> Open Fixed Deposit
+          </button>
+        </form>
+
+        <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;margin-top:16px;font-size:0.85rem;color:var(--slate-600);line-height:1.7;">
+          <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+          <strong>FD interest rates:</strong><br>
+          {% for months, rate in rates.items() %}
+          • {{ months }} months: {{ rate }}% p.a.<br>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>My Fixed Deposits</h3></div>
+        {% if deposits %}
+          {% for fd in deposits %}
+          <div style="border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>{{ fd.fd_number }}</strong>
+              <span class="status-pill {{ 'status-pill--verified' if fd.status=='Matured' else 'status-pill--review' if fd.status=='Active' else '' }}">
+                {{ fd.status }}
+              </span>
+            </div>
+            <div style="font-size:0.88rem;color:var(--slate-600);">
+              Principal: <strong>₹{{ "%.2f"|format(fd.principal) }}</strong> ·
+              Rate: <strong>{{ fd.interest_rate }}%</strong> ·
+              Tenure: <strong>{{ fd.tenure_months }} months</strong>
+            </div>
+            <div style="font-size:0.88rem;color:var(--green-600);margin-top:4px;">
+              Maturity value: <strong>₹{{ "%.2f"|format(fd.maturity_amount) }}</strong> on {{ fd.maturity_date.strftime('%d %b %Y') }}
+            </div>
+            <div style="font-size:0.78rem;color:var(--slate-500);margin-top:4px;">
+              Opened: {{ fd.created_at.strftime('%d %b %Y') }}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--slate-500);font-size:0.9rem;padding:20px 0;">No Fixed Deposits yet. Open one to start earning guaranteed interest.</p>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

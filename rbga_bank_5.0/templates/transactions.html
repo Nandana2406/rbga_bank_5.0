@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Transaction History — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "transactions" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Transaction History</h1><p>{{ total }} transaction{{ 's' if total != 1 }} found</p></div>
+      <a href="{{ url_for('download_statement', **{'from': date_from, 'to': date_to}) }}" class="btn btn--gold btn--sm">
+        <i class="fa-solid fa-download"></i> Download CSV
+      </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="panel" style="margin-bottom:22px;">
+      <form method="GET" action="{{ url_for('transaction_history') }}" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:140px;margin:0;">
+          <label style="font-size:0.8rem;">Type</label>
+          <select name="type" style="width:100%;padding:8px 12px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.9rem;">
+            <option value="all" {{ 'selected' if txn_type=='all' }}>All types</option>
+            <option value="credit" {{ 'selected' if txn_type=='credit' }}>Credits only</option>
+            <option value="debit" {{ 'selected' if txn_type=='debit' }}>Debits only</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;margin:0;">
+          <label style="font-size:0.8rem;">Category</label>
+          <select name="category" style="width:100%;padding:8px 12px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.9rem;">
+            <option value="all">All categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {{ 'selected' if category==cat }}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;margin:0;">
+          <label style="font-size:0.8rem;">From date</label>
+          <input type="date" name="from" value="{{ date_from }}" style="width:100%;padding:8px 12px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.9rem;">
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;margin:0;">
+          <label style="font-size:0.8rem;">To date</label>
+          <input type="date" name="to" value="{{ date_to }}" style="width:100%;padding:8px 12px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.9rem;">
+        </div>
+        <button type="submit" class="btn btn--navy btn--sm">Apply filters</button>
+        <a href="{{ url_for('transaction_history') }}" class="btn btn--ghost btn--sm">Reset</a>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="txn-list">
+        {% if transactions %}
+          {% for txn in transactions %}
+          <div class="txn-row">
+            <div class="txn-left">
+              <div class="txn-icon {{ 'txn-icon--credit' if txn.txn_type == 'credit' else 'txn-icon--debit' }}">
+                <i class="fa-solid {{ 'fa-arrow-down' if txn.txn_type == 'credit' else 'fa-arrow-up' }}"></i>
+              </div>
+              <div class="txn-desc">
+                <strong>{{ txn.description }}</strong>
+                <span>{{ txn.category }} · {{ txn.created_at.strftime('%d %b %Y, %H:%M') }}
+                  {% if txn.reference_no %} · Ref: {{ txn.reference_no }}{% endif %}
+                </span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="txn-amount {{ 'txn-amount--credit' if txn.txn_type == 'credit' else 'txn-amount--debit' }}">
+                {{ '+' if txn.txn_type == 'credit' else '-' }}₹{{ "%.2f"|format(txn.amount) }}
+              </div>
+              <span class="status-pill status-pill--verified" style="font-size:0.7rem;padding:2px 8px;">{{ (txn.status or 'success').title() }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--slate-500);padding:30px 0;text-align:center;">No transactions match your filters.</p>
+        {% endif %}
+      </div>
+
+      <!-- Pagination -->
+      {% if total_pages > 1 %}
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap;">
+        {% if page > 1 %}
+        <a href="{{ url_for('transaction_history', page=page-1, type=txn_type, category=category, **{'from': date_from, 'to': date_to}) }}" class="btn btn--ghost btn--sm">← Prev</a>
+        {% endif %}
+        {% for p in range(1, total_pages+1) %}
+        <a href="{{ url_for('transaction_history', page=p, type=txn_type, category=category, **{'from': date_from, 'to': date_to}) }}"
+           class="btn btn--sm {{ 'btn--navy' if p == page else 'btn--ghost' }}">{{ p }}</a>
+        {% endfor %}
+        {% if page < total_pages %}
+        <a href="{{ url_for('transaction_history', page=page+1, type=txn_type, category=category, **{'from': date_from, 'to': date_to}) }}" class="btn btn--ghost btn--sm">Next →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

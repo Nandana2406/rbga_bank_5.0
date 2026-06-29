@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Biometric Sign In — RBGA Bank{% endblock %}
+{% block content %}
+<div class="biometric-shell">
+  <div class="scan-ring" id="biometricRing">
+    <i class="fa-solid fa-fingerprint"></i>
+  </div>
+  <h2 style="margin-bottom:6px;">Sign in as {{ full_name.split(' ')[0] }}</h2>
+  <p style="color:var(--slate-500);font-size:0.92rem;margin-bottom:24px;">
+    This device is trusted. Tap below to simulate a Face ID / Touch ID scan and sign straight in —
+    no password needed on this browser.
+  </p>
+
+  <form method="POST" action="{{ url_for('biometric_login_verify') }}" id="biometricVerifyForm"></form>
+
+  <button type="button" class="btn btn--gold btn--block" id="biometricScanBtn">
+    <i class="fa-solid fa-fingerprint"></i> <span>Scan to sign in</span>
+  </button>
+
+  <p class="switch-link" style="margin-top:18px;">
+    Not {{ full_name.split(' ')[0] }}? <a href="{{ url_for('login') }}">Use password instead</a>
+  </p>
+</div>
+{% endblock %}

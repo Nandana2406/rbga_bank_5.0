@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Open an Account — RBGA Bank{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-shell__visual">
+    <span class="hero__eyebrow"><i class="fa-solid fa-building-columns"></i> RBGA Bank</span>
+    <h2>Join 2.4 million people banking smarter.</h2>
+    <p>Open a fully digital account in under two minutes. No paperwork, no branch visit — just a few details.</p>
+    <ul class="checklist">
+      <li><i class="fa-solid fa-circle-check"></i> Zero account opening fees</li>
+      <li><i class="fa-solid fa-circle-check"></i> Instant virtual account number</li>
+      <li><i class="fa-solid fa-circle-check"></i> Free KYC verification</li>
+    </ul>
+  </div>
+
+  <div class="auth-shell__form">
+    <div class="auth-card">
+      <h2>Create your account</h2>
+      <p class="subtitle">It only takes a minute to get started.</p>
+
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+          <label for="full_name">Full name</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user field-icon"></i>
+            <input type="text" id="full_name" name="full_name" required placeholder="As per government ID">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-envelope field-icon"></i>
+            <input type="email" id="email" name="email" required placeholder="you@example.com">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone number</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-phone field-icon"></i>
+            <input type="tel" id="phone" name="phone" required placeholder="+91 XXXXX XXXXX">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="account_type">Account type</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-building-columns field-icon"></i>
+            <select id="account_type" name="account_type">
+              <option value="Savings">Savings Account</option>
+              <option value="Current">Current Account</option>
+              <option value="Salary">Salary Account</option>
+              <option value="Fixed Deposit">Fixed Deposit Account</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="password" name="password" required placeholder="At least 8 characters" minlength="8">
+            <button type="button" class="toggle-pass" tabindex="-1"><i class="fa-solid fa-eye"></i></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password">Confirm password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="confirm_password" name="confirm_password" required placeholder="Repeat password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--gold btn--block">Open my account <i class="fa-solid fa-arrow-right"></i></button>
+      </form>
+
+      <p class="switch-link">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

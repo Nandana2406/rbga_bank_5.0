@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Savings Goals — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "savings_goals" %}{% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1><i class="fa-solid fa-bullseye" style="color:var(--gold-500);"></i> Savings Goals</h1>
+           <p>Set targets, contribute regularly, and celebrate milestones.</p></div>
+    </div>
+
+    <!-- Create Goal -->
+    <div class="panel" style="margin-bottom:24px;">
+      <div class="panel__head"><h3>Create New Goal</h3></div>
+      <form method="POST" action="{{ url_for('savings_goals') }}" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
+        <input type="hidden" name="action" value="create">
+        <div class="form-group" style="flex:2;min-width:180px;margin:0;">
+          <label>Goal Name</label>
+          <input type="text" name="name" placeholder="e.g. Emergency Fund, Vacation, New Car" required
+                 style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+        </div>
+        <div class="form-group" style="flex:1;min-width:130px;margin:0;">
+          <label>Target Amount (₹)</label>
+          <input type="number" name="target_amount" min="100" step="0.01" placeholder="50000" required
+                 style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;margin:0;">
+          <label>Deadline (optional)</label>
+          <input type="date" name="deadline"
+                 style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+        </div>
+        <button type="submit" class="btn btn--gold btn--sm">
+          <i class="fa-solid fa-plus"></i> Create Goal
+        </button>
+      </form>
+    </div>
+
+    <!-- Goals List -->
+    {% if goals %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
+      {% for g in goals %}
+      {% set pct = [(g.saved_amount / g.target_amount * 100), 100]|min|round(1) %}
+      <div class="panel" style="border-left:4px solid {{ 'var(--green-600)' if g.status=='Achieved' else 'var(--gold-500)' }};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;font-size:1.05rem;">{{ g.name }}</h3>
+            {% if g.deadline %}<span style="font-size:0.8rem;color:var(--ivory-400);">By {{ g.deadline.strftime('%d %b %Y') }}</span>{% endif %}
+          </div>
+          <span class="status-pill {{ 'status-pill--verified' if g.status=='Achieved' else 'status-pill--pending' }}">
+            {{ g.status }}
+          </span>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:4px;">
+            <span>₹{{ "%.0f"|format(g.saved_amount) }} saved</span>
+            <span style="color:var(--ivory-400);">₹{{ "%.0f"|format(g.target_amount) }} target</span>
+          </div>
+          <div style="background:var(--ivory-100);border-radius:999px;height:10px;">
+            <div style="background:{{ 'var(--green-600)' if g.status=='Achieved' else 'var(--gold-500)' }};border-radius:999px;height:10px;width:{{ pct }}%;transition:width 0.5s;"></div>
+          </div>
+          <div style="text-align:right;font-size:0.8rem;color:var(--ivory-400);margin-top:2px;">{{ pct }}% complete</div>
+        </div>
+
+        {% if g.status == 'Active' %}
+        <form method="POST" action="{{ url_for('savings_goals') }}" style="display:flex;gap:8px;">
+          <input type="hidden" name="action" value="contribute">
+          <input type="hidden" name="goal_id" value="{{ g.id }}">
+          <input type="number" name="amount" min="1" step="0.01" placeholder="₹ contribute"
+                 style="flex:1;padding:8px 12px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.9rem;">
+          <button type="submit" class="btn btn--navy btn--sm"><i class="fa-solid fa-arrow-up"></i> Add</button>
+        </form>
+        {% else %}
+        <div style="text-align:center;color:var(--green-600);font-weight:700;font-size:0.95rem;padding:8px;">
+          🎉 Goal Achieved!
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel" style="text-align:center;padding:60px 20px;">
+      <i class="fa-solid fa-bullseye" style="font-size:3rem;color:var(--ivory-200);margin-bottom:16px;display:block;"></i>
+      <p style="color:var(--ivory-400);">No savings goals yet. Create your first one above!</p>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

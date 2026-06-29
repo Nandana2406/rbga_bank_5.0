@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Eco Banking — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "eco_banking" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div>
+        <h1><i class="fa-solid fa-leaf" style="color:var(--green-600);"></i> Eco Banking</h1>
+        <p>An estimated carbon footprint of your spending over the last 90 days.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:24px;">
+      <div class="eco-score-wrap">
+        <div class="eco-score-ring" style="--score:{{ eco_score }};">
+          <span class="eco-score-ring__value">{{ eco_score }}</span>
+        </div>
+        <div class="eco-stat-row">
+          <div class="eco-stat">
+            <strong>{{ total_co2 }} kg</strong>
+            <span>Estimated CO₂e (90 days)</span>
+          </div>
+          <div class="eco-stat">
+            <strong>{{ trees_equivalent }}</strong>
+            <span>Trees needed/year to offset</span>
+          </div>
+          <div class="eco-stat">
+            <strong>₹{{ "{:,.0f}".format(total_spend) }}</strong>
+            <span>Total spend analyzed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-grid" style="display:grid;grid-template-columns:1.3fr 1fr;gap:24px;">
+      <div class="panel">
+        <div class="panel__head"><h3>Footprint by category</h3></div>
+        {% if breakdown %}
+        {% set max_co2 = breakdown[0].co2 if breakdown[0].co2 > 0 else 1 %}
+        {% for row in breakdown %}
+        <div class="eco-bar-row">
+          <span class="eco-bar-row__label">{{ row.category }}</span>
+          <div class="eco-bar-row__track">
+            <div class="eco-bar-row__fill" style="width:{{ ((row.co2 / max_co2) * 100) | round }}%;"></div>
+          </div>
+          <span class="eco-bar-row__value">{{ row.co2 }} kg CO₂e</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+          <i class="fa-solid fa-leaf"></i>
+          <p>No spending in the last 90 days to analyze yet.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Tips to bank greener</h3></div>
+        {% for tip in tips %}
+        <div class="eco-tip">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>{{ tip }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <p style="text-align:center;color:var(--slate-500);font-size:0.78rem;margin-top:18px;">
+      <i class="fa-solid fa-circle-info"></i> Figures are illustrative estimates based on average
+      category emission factors, not a certified carbon-accounting methodology.
+    </p>
+  </main>
+</div>
+{% endblock %}

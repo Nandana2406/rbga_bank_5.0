@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Beneficiaries — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "beneficiaries" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Beneficiaries</h1><p>Manage your saved transfer contacts.</p></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>Saved beneficiaries</h3></div>
+        {% if beneficiaries %}
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Name</th><th>Account No.</th><th>Bank</th><th>IFSC</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in beneficiaries %}
+            <tr>
+              <td><strong>{{ b.name }}</strong>{% if b.nickname %}<br><small style="color:var(--slate-500);">{{ b.nickname }}</small>{% endif %}</td>
+              <td>{{ b.account_number }}</td>
+              <td>{{ b.bank_name }}</td>
+              <td>{{ b.ifsc_code }}</td>
+              <td>
+                <a href="{{ url_for('transfer') }}" class="btn btn--gold btn--sm">Transfer</a>
+                <form method="POST" action="{{ url_for('beneficiaries') }}" style="display:inline;">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="ben_id" value="{{ b.id }}">
+                  <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--red-600);border-color:var(--red-600);"
+                    onclick="return confirm('Remove this beneficiary?')">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--slate-500);font-size:0.9rem;padding:20px 0;">No beneficiaries added yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Add new beneficiary</h3></div>
+        <form method="POST" action="{{ url_for('beneficiaries') }}">
+          <input type="hidden" name="action" value="add">
+          <div class="form-group">
+            <label>Full name</label>
+            <div class="input-wrap"><i class="fa-solid fa-user field-icon"></i>
+              <input type="text" name="name" required placeholder="Beneficiary full name">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Account number</label>
+            <div class="input-wrap"><i class="fa-solid fa-hashtag field-icon"></i>
+              <input type="text" name="account_number" required placeholder="e.g. RBGA0000123456">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Bank name</label>
+            <div class="input-wrap"><i class="fa-solid fa-building-columns field-icon"></i>
+              <input type="text" name="bank_name" value="RBGA Bank" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>IFSC code</label>
+            <div class="input-wrap"><i class="fa-solid fa-code field-icon"></i>
+              <input type="text" name="ifsc_code" value="RBGA0001234" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nickname (optional)</label>
+            <div class="input-wrap"><i class="fa-solid fa-tag field-icon"></i>
+              <input type="text" name="nickname" placeholder="e.g. My brother">
+            </div>
+          </div>
+          <button type="submit" class="btn btn--navy" style="width:100%;">
+            <i class="fa-solid fa-plus"></i> Add Beneficiary
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

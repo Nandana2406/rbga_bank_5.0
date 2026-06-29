@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Fund Transfer — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "transfer" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Fund Transfer</h1><p>Send money instantly to your saved beneficiaries.</p></div>
+      <span class="status-pill status-pill--verified"><i class="fa-solid fa-shield-halved"></i> Secure Transfer</span>
+    </div>
+
+    <div class="profile-grid">
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Transfer money</h3>
+          <span style="font-size:0.74rem;font-weight:700;color:var(--gold-500);"><i class="fa-solid fa-microphone-lines"></i> Voice banking</span>
+        </div>
+        {% if beneficiaries %}
+        <form method="POST" action="{{ url_for('transfer') }}">
+          <div class="voice-row" style="margin-bottom:16px;">
+            <button type="button" class="voice-btn" id="voiceTransferBtn" title="Speak your transfer">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <span style="font-size:0.85rem;color:var(--slate-500);">
+              Tap the mic and say something like <em>"send 500 to Rahul"</em> — we'll fill in the form for you.
+            </span>
+          </div>
+          <p class="voice-status" id="voiceStatus"></p>
+          <div class="form-group">
+            <label for="beneficiary_id">Select beneficiary</label>
+            <select id="beneficiary_id" name="beneficiary_id" required style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.95rem;background:white;">
+              <option value="">-- Choose a beneficiary --</option>
+              {% for b in beneficiaries %}
+              <option value="{{ b.id }}">{{ b.name }} ({{ b.account_number }}) — {{ b.bank_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-indian-rupee-sign field-icon"></i>
+              <input type="number" id="amount" name="amount" min="1" max="100000" step="0.01" placeholder="0.00" required>
+            </div>
+            <small style="color:var(--slate-500);">Max single transfer: ₹1,00,000</small>
+          </div>
+          <div class="form-group">
+            <label for="remarks">Remarks (optional)</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-comment field-icon"></i>
+              <input type="text" id="remarks" name="remarks" placeholder="e.g. Rent payment">
+            </div>
+          </div>
+          <button type="submit" class="btn btn--gold" style="width:100%;">
+            <i class="fa-solid fa-paper-plane"></i> Transfer Now
+          </button>
+        </form>
+        {% else %}
+        <div style="text-align:center;padding:40px 20px;color:var(--slate-500);">
+          <i class="fa-solid fa-users" style="font-size:2.5rem;margin-bottom:16px;display:block;color:var(--blue-600);"></i>
+          <p>You have no saved beneficiaries yet.</p>
+          <a href="{{ url_for('beneficiaries') }}" class="btn btn--navy" style="margin-top:16px;">Add a beneficiary</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Account info</h3></div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="summary-card summary-card--balance" style="margin:0;">
+            <div class="summary-card__label"><i class="fa-solid fa-wallet"></i> Available balance</div>
+            <div class="summary-card__value" style="font-size:1.5rem;">₹{{ "%.2f"|format(user.balance) }}</div>
+            <div class="summary-card__sub">{{ user.account_number }}</div>
+          </div>
+          <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:18px;font-size:0.88rem;color:var(--slate-600);line-height:1.7;">
+            <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+            <strong>Transfer limits:</strong><br>
+            • Per transaction: ₹1,00,000<br>
+            • Daily limit: ₹5,00,000<br>
+            • Transfers are instant within RBGA Bank<br>
+            • NEFT/IMPS for other banks (T+0)<br>
+            • OTP verification required for ₹{{ "{:,}".format(otp_threshold) }}+ (printed to server console — demo only)
+          </div>
+          <a href="{{ url_for('beneficiaries') }}" class="btn btn--ghost btn--block">
+            <i class="fa-solid fa-users"></i> Manage beneficiaries
+          </a>
+          <a href="{{ url_for('transfer_history') }}" class="btn btn--ghost btn--block">
+            <i class="fa-solid fa-clock-rotate-left"></i> Transfer history
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

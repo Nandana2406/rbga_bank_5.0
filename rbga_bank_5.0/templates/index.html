@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}RBGA Bank — Banking Built on Trust{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container hero__inner">
+    <div>
+      <span class="hero__eyebrow"><i class="fa-solid fa-shield-halved"></i> FDIC-equivalent protected</span>
+      <h1>Banking that feels as <em>solid</em> as it looks.</h1>
+      <p class="lead">
+        Open an account in minutes, track every rupee in real time, and bank with
+        the confidence of bank-grade encryption — all from one beautifully
+        simple dashboard.
+      </p>
+      <div class="hero__actions">
+        <a href="{{ url_for('register') }}" class="btn btn--gold">Open an account <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="{{ url_for('login') }}" class="btn btn--ghost" style="color:#fff;border-color:rgba(255,255,255,0.3)">Log in</a>
+      </div>
+      <div class="hero__stats">
+        <div class="hero__stat"><strong>2.4M+</strong><span>Accounts managed</span></div>
+        <div class="hero__stat"><strong>99.99%</strong><span>Platform uptime</span></div>
+        <div class="hero__stat"><strong>24/7</strong><span>Fraud monitoring</span></div>
+      </div>
+    </div>
+
+    <div class="trust-card-wrap">
+      <div class="trust-card">
+        <div class="trust-card__top">
+          <span class="trust-card__brand">RBGA <span>Bank</span></span>
+          <i class="fa-solid fa-wifi" style="transform:rotate(90deg);color:#aab6c9"></i>
+        </div>
+        <div class="trust-card__chip"></div>
+        <div class="trust-card__number">•••• •••• •••• 8821</div>
+        <div class="trust-card__bottom">
+          <div>VALID THRU<strong>09/30</strong></div>
+          <div style="text-align:right">CARDHOLDER<strong>A. SHARMA</strong></div>
+        </div>
+      </div>
+      <div class="floating-badge"><i class="fa-solid fa-circle-check"></i> Transaction secured</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section__head">
+      <span class="section__eyebrow">Why RBGA</span>
+      <h2>Everything your money needs, in one place</h2>
+      <p>From everyday spending to long-term savings, RBGA Bank gives you the tools to stay in control.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-card__icon"><i class="fa-solid fa-gauge-high"></i></div>
+        <h3>Real-time dashboard</h3>
+        <p>See balances, spending categories, and account activity update the moment it happens.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon"><i class="fa-solid fa-lock"></i></div>
+        <h3>Bank-grade security</h3>
+        <p>Passwords are hashed, sessions are encrypted, and every login is monitored for anomalies.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon"><i class="fa-solid fa-file-shield"></i></div>
+        <h3>Simple KYC</h3>
+        <p>Upload your identity documents in seconds and track verification status live.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon"><i class="fa-solid fa-mobile-screen"></i></div>
+        <h3>Mobile-friendly</h3>
+        <p>A fully responsive experience that looks just as sharp on your phone as your desktop.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon"><i class="fa-solid fa-piggy-bank"></i></div>
+        <h3>Smart savings</h3>
+        <p>Automatic categorisation helps you understand exactly where your money goes.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon"><i class="fa-solid fa-headset"></i></div>
+        <h3>Human support</h3>
+        <p>Real people are available around the clock whenever you need a hand.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="security">
+  <div class="container split">
+    <div>
+      <span class="section__eyebrow">Security first</span>
+      <h2>Your money is protected at every layer</h2>
+      <p style="color:var(--slate-500);margin-top:14px;">
+        We combine encrypted infrastructure with proactive monitoring so you can
+        bank with complete peace of mind.
+      </p>
+      <ul class="checklist">
+        <li><i class="fa-solid fa-circle-check"></i> Passwords stored using industry-standard salted hashing</li>
+        <li><i class="fa-solid fa-circle-check"></i> Session-based authentication with automatic timeout</li>
+        <li><i class="fa-solid fa-circle-check"></i> Encrypted document storage for KYC verification</li>
+        <li><i class="fa-solid fa-circle-check"></i> Continuous transaction monitoring for fraud signals</li>
+      </ul>
+    </div>
+    <div class="split__visual">
+      <i class="fa-solid fa-shield-halved"></i>
+      <h3 style="color:#fff;font-size:1.4rem;">Protected by design</h3>
+      <p style="color:var(--slate-300);margin-top:10px;">
+        Every layer of RBGA Bank, from the database to the browser, is built
+        around a single principle: your trust is the product.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="cta-banner">
+    <h2>Ready to bank smarter?</h2>
+    <p>Join thousands who manage their money with RBGA Bank.</p>
+    <a href="{{ url_for('register') }}" class="btn btn--gold">Open your free account</a>
+  </div>
+</section>
+
+{% endblock %}

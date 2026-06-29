@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Bill Payments — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "bill_payments" %}{% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1><i class="fa-solid fa-file-invoice-dollar" style="color:var(--gold-500);"></i> Bill Payments</h1>
+           <p>Pay electricity, water, gas, mobile, DTH and broadband bills instantly.</p></div>
+    </div>
+
+    <div class="dash-grid" style="grid-template-columns:1fr 1fr;gap:24px;">
+      <!-- Pay a bill -->
+      <div class="panel">
+        <div class="panel__head"><h3>Pay a Bill</h3></div>
+        <form method="POST" action="{{ url_for('bill_payments') }}">
+          <input type="hidden" name="action" value="pay">
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" id="billCategory" onchange="updateProviders()" required
+                    style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+              <option value="">— Select category —</option>
+              {% for cat in bill_categories %}<option>{{ cat }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Provider / Operator</label>
+            <select name="provider" id="billProvider" required
+                    style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+              <option value="">— Select provider —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Consumer / Account Number</label>
+            <input type="text" name="consumer_number" placeholder="e.g. 1234567890" required
+                   style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+          </div>
+          <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" name="amount" min="1" step="0.01" placeholder="0.00" required
+                   style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+          </div>
+          <button type="submit" class="btn btn--gold" style="width:100%;">
+            <i class="fa-solid fa-bolt"></i> Pay Now
+          </button>
+        </form>
+      </div>
+
+      <!-- Recent bill history -->
+      <div class="panel">
+        <div class="panel__head"><h3>Recent Payments</h3></div>
+        {% if history %}
+        <div class="txn-list">
+          {% for b in history %}
+          <div class="txn-row">
+            <div class="txn-left">
+              <div class="txn-icon txn-icon--debit"><i class="fa-solid fa-file-invoice"></i></div>
+              <div class="txn-desc">
+                <strong>{{ b.provider }} — {{ b.category }}</strong>
+                <span>Consumer: {{ b.consumer_number }} · Ref: {{ b.reference_no }}</span>
+              </div>
+            </div>
+            <div class="txn-right">
+              <span class="txn-amt txn-amt--debit">−₹{{ "%.2f"|format(b.amount) }}</span>
+              <span class="txn-date">{{ b.paid_at.strftime('%d %b %Y') }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--ivory-400);text-align:center;padding:32px;">No bill payments yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const providers = {{ bill_categories | tojson }};
+function updateProviders() {
+  const cat = document.getElementById('billCategory').value;
+  const sel = document.getElementById('billProvider');
+  sel.innerHTML = '<option value="">— Select provider —</option>';
+  (providers[cat] || []).forEach(p => {
+    const o = document.createElement('option'); o.value = p; o.text = p; sel.add(o);
+  });
+}
+</script>
+{% endblock %}

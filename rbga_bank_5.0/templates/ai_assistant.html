@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}RBGA AI Assistant{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "ai_assistant" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div>
+        <h1><i class="fa-solid fa-robot" style="color:var(--gold-500);"></i> RBGA AI Assistant</h1>
+        <p>Ask about your balance, transactions, cards, deposits, investments, or how anything in RBGA Bank works.</p>
+      </div>
+      <span class="status-pill status-pill--verified"><i class="fa-solid fa-microchip"></i> On-device demo AI</span>
+    </div>
+
+    <div class="ai-full-shell">
+      <div class="ai-full-body" id="aiFullBody">
+        <div class="ai-msg ai-msg--bot">
+          Hi {{ user.full_name.split(' ')[0] }}! I'm your RBGA AI Assistant. I can check your balance,
+          summarize recent transactions, explain how Cards, Fixed Deposits, Smart Invest, and Eco Banking
+          work, or point you to the right page. What would you like to know?
+        </div>
+      </div>
+      <div class="ai-full-suggestions">
+        <button type="button" class="ai-chip ai-chip--full">What's my balance?</button>
+        <button type="button" class="ai-chip ai-chip--full">Show recent transactions</button>
+        <button type="button" class="ai-chip ai-chip--full">How do I send money?</button>
+        <button type="button" class="ai-chip ai-chip--full">FD interest rates</button>
+        <button type="button" class="ai-chip ai-chip--full">Tell me about Smart Invest</button>
+        <button type="button" class="ai-chip ai-chip--full">How green is my spending?</button>
+      </div>
+      <form class="ai-full-input" id="aiFullForm">
+        <input type="text" id="aiFullInput" placeholder="Ask RBGA AI anything about your account…" autocomplete="off" maxlength="300">
+        <button type="submit"><i class="fa-solid fa-paper-plane"></i> Send</button>
+      </form>
+    </div>
+
+    <p style="text-align:center;color:var(--slate-500);font-size:0.78rem;margin-top:14px;">
+      <i class="fa-solid fa-circle-info"></i> This assistant runs entirely on local rules and your own
+      account data — no external AI API or third party ever sees your messages.
+    </p>
+  </main>
+</div>
+{% endblock %}

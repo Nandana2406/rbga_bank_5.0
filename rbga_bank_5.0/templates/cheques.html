@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Cheque Management — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "cheques" %}{% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1><i class="fa-solid fa-money-check" style="color:var(--gold-500);"></i> Cheque Management</h1>
+           <p>Request new cheque books and issue stop-payment instructions.</p></div>
+    </div>
+
+    <div class="dash-grid" style="grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+      <!-- Request Cheque Book -->
+      <div class="panel">
+        <div class="panel__head"><h3><i class="fa-solid fa-book"></i> Request Cheque Book</h3></div>
+        <form method="POST" action="{{ url_for('cheques') }}">
+          <input type="hidden" name="action" value="request">
+          <div class="form-group">
+            <label>Book Type</label>
+            <select name="book_type" style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+              <option value="25 leaves">25 Leaves</option>
+              <option value="50 leaves">50 Leaves</option>
+              <option value="100 leaves">100 Leaves</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Delivery Address</label>
+            <textarea name="delivery_address" rows="3" required placeholder="Enter your full address..."
+                      style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);resize:vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn btn--gold" style="width:100%;">
+            <i class="fa-solid fa-paper-plane"></i> Request Cheque Book
+          </button>
+        </form>
+      </div>
+
+      <!-- Stop Payment -->
+      <div class="panel">
+        <div class="panel__head"><h3><i class="fa-solid fa-ban"></i> Stop Payment</h3></div>
+        <form method="POST" action="{{ url_for('cheques') }}">
+          <input type="hidden" name="action" value="stop">
+          <div class="form-group">
+            <label>Cheque Number</label>
+            <input type="text" name="cheque_number" placeholder="e.g. 000123" required
+                   style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+          </div>
+          <div class="form-group">
+            <label>Reason</label>
+            <select name="reason" style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);">
+              <option>Cheque lost or stolen</option>
+              <option>Payment dispute</option>
+              <option>Wrongly issued</option>
+              <option>Fraud suspected</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:0.85rem;">
+            <i class="fa-solid fa-triangle-exclamation" style="color:#e65100;"></i>
+            Stop-payment requests are processed within 24 hours. A nominal charge may apply.
+          </div>
+          <button type="submit" class="btn btn--navy" style="width:100%;background:#e53935;">
+            <i class="fa-solid fa-ban"></i> Issue Stop Payment
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Cheque Book Requests History -->
+    <div class="panel" style="margin-bottom:24px;">
+      <div class="panel__head"><h3>Cheque Book Requests</h3></div>
+      {% if books %}
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead><tr style="border-bottom:2px solid var(--ivory-200);">
+          <th style="text-align:left;padding:10px;">Book Type</th>
+          <th style="text-align:left;padding:10px;">Requested On</th>
+          <th style="text-align:left;padding:10px;">Status</th>
+        </tr></thead>
+        <tbody>
+          {% for b in books %}
+          <tr style="border-bottom:1px solid var(--ivory-100);">
+            <td style="padding:10px;">{{ b.book_type }}</td>
+            <td style="padding:10px;">{{ b.requested_at.strftime('%d %b %Y') }}</td>
+            <td style="padding:10px;">
+              <span class="status-pill {{ 'status-pill--verified' if b.status=='Delivered' else 'status-pill--review' if b.status=='Dispatched' else 'status-pill--pending' }}">
+                {{ b.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--ivory-400);padding:24px;text-align:center;">No cheque book requests yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Stop Cheques History -->
+    <div class="panel">
+      <div class="panel__head"><h3>Stop Payment Instructions</h3></div>
+      {% if stopped %}
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead><tr style="border-bottom:2px solid var(--ivory-200);">
+          <th style="text-align:left;padding:10px;">Cheque No.</th>
+          <th style="text-align:left;padding:10px;">Reason</th>
+          <th style="text-align:left;padding:10px;">Requested On</th>
+          <th style="text-align:left;padding:10px;">Status</th>
+        </tr></thead>
+        <tbody>
+          {% for s in stopped %}
+          <tr style="border-bottom:1px solid var(--ivory-100);">
+            <td style="padding:10px;font-weight:700;">{{ s.cheque_number }}</td>
+            <td style="padding:10px;">{{ s.reason }}</td>
+            <td style="padding:10px;">{{ s.stopped_at.strftime('%d %b %Y') }}</td>
+            <td style="padding:10px;">
+              <span class="status-pill {{ 'status-pill--verified' if s.status=='Processed' else 'status-pill--pending' }}">
+                {{ s.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--ivory-400);padding:24px;text-align:center;">No stop payment instructions.</p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

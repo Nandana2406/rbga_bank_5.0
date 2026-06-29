@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}RBGA Bank{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>
+  // Applied before paint so there's no flash of the wrong theme.
+  (function () {
+    try {
+      if (localStorage.getItem('rbga-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+{% if show_public_chrome %}
+<nav class="navbar">
+  <div class="navbar__inner">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="brand__mark"><i class="fa-solid fa-building-columns"></i></span>
+      <span class="brand__name">RBGA <span>Bank</span></span>
+    </a>
+
+    <button class="navbar__toggle" id="navToggle" aria-label="Toggle menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="navbar__links" id="navLinks">
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="{{ url_for('transfer') }}" class="nav-link"><i class="fa-solid fa-paper-plane"></i> Transfer</a>
+        <a href="{{ url_for('fixed_deposits') }}" class="nav-link"><i class="fa-solid fa-piggy-bank"></i> Deposits</a>
+        <a href="{{ url_for('cards') }}" class="nav-link"><i class="fa-solid fa-credit-card"></i> Cards</a>
+        <a href="{{ url_for('loans') }}" class="nav-link"><i class="fa-solid fa-hand-holding-dollar"></i> Loans</a>
+        <a href="{{ url_for('profile') }}" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+        <a href="{{ url_for('logout') }}" class="btn btn--ghost btn--sm">Log out</a>
+      {% else %}
+        <a href="{{ url_for('index') }}#features" class="nav-link">Features</a>
+        <a href="{{ url_for('index') }}#security" class="nav-link">Security</a>
+        <a href="{{ url_for('login') }}" class="btn btn--ghost btn--sm">Log in</a>
+        <a href="{{ url_for('register') }}" class="btn btn--gold btn--sm">Open an account</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}">
+            <i class="fa-solid {{ 'fa-circle-check' if category == 'success' else 'fa-triangle-exclamation' if category == 'warning' else 'fa-circle-info' }}"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{% if show_public_chrome %}
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <span class="brand__mark brand__mark--sm"><i class="fa-solid fa-building-columns"></i></span>
+      <span class="brand__name">RBGA <span>Bank</span></span>
+      <p>Banking built on trust, transparency, and technology.</p>
+    </div>
+
+    <div class="footer__col">
+      <h4>Banking</h4>
+      <a href="#">Personal accounts</a>
+      <a href="#">Savings &amp; deposits</a>
+      <a href="{{ url_for('loans') if session.get('user_id') else url_for('login') }}">Loans</a>
+      <a href="#">Cards</a>
+    </div>
+
+    <div class="footer__col">
+      <h4>Company</h4>
+      <a href="#">About us</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="{{ url_for('support') if session.get('user_id') else url_for('login') }}">Contact</a>
+    </div>
+
+    <div class="footer__col">
+      <h4>Stay connected</h4>
+      <div class="footer__social">
+        <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+        <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <p>&copy; {{ 2026 }} RBGA Bank. All rights reserved. Member FDIC-equivalent demo institution.</p>
+  </div>
+</footer>
+{% endif %}
+
+{% if not show_public_chrome %}
+<!-- ============== v5.0 Global utility bar (every logged-in page) ============== -->
+<div class="global-bar" id="globalBar">
+  <button type="button" class="global-bar__btn" id="themeToggleBtn" title="Toggle futuristic dark mode" aria-label="Toggle dark mode">
+    <i class="fa-solid fa-moon"></i>
+  </button>
+  <button type="button" class="global-bar__btn global-bar__btn--ai" id="aiWidgetToggle" title="RBGA AI Assistant" aria-label="Open AI Assistant">
+    <i class="fa-solid fa-robot"></i>
+  </button>
+</div>
+
+<!-- ============== v5.0 RBGA AI Assistant — floating chat widget ============== -->
+<div class="ai-widget" id="aiWidget" aria-hidden="true">
+  <div class="ai-widget__head">
+    <div class="ai-widget__title">
+      <span class="ai-widget__avatar"><i class="fa-solid fa-robot"></i></span>
+      <div>
+        <strong>RBGA AI Assistant</strong>
+        <span>Online · on-device demo AI</span>
+      </div>
+    </div>
+    <button type="button" class="ai-widget__close" id="aiWidgetClose" aria-label="Close assistant">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <div class="ai-widget__body" id="aiWidgetBody">
+    <div class="ai-msg ai-msg--bot">
+      Hi! I'm your RBGA AI Assistant. Ask me about your balance, transactions, cards, deposits, or investments.
+    </div>
+  </div>
+  <div class="ai-widget__suggestions" id="aiWidgetSuggestions"></div>
+  <form class="ai-widget__input" id="aiWidgetForm">
+    <input type="text" id="aiWidgetInput" placeholder="Ask RBGA AI anything…" autocomplete="off" maxlength="300">
+    <button type="submit" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+  </form>
+  <a href="{{ url_for('ai_assistant') }}" class="ai-widget__expand">Open full assistant <i class="fa-solid fa-up-right-from-square"></i></a>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/rbga-v5.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

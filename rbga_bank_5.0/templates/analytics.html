@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Spending Analytics — RBGA Bank{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "analytics" %}{% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1><i class="fa-solid fa-chart-pie" style="color:var(--gold-500);"></i> Spending Analytics</h1>
+           <p>Understand where your money goes — last 90 days breakdown.</p></div>
+    </div>
+
+    <!-- AI Insights -->
+    <div class="dash-grid" style="grid-template-columns:1.1fr 1fr;gap:24px;margin-bottom:24px;">
+      <div class="insight-card">
+        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> AI spending forecast</h3>
+        <div class="insight-card__value">₹{{ "{:,.0f}".format(forecast_next_month) }}</div>
+        <div class="insight-card__sub">
+          Projected spend next month, based on your recent trend
+          ({{ 'trending up' if trend_direction == 'up' else 'trending down' if trend_direction == 'down' else 'holding steady' }}).
+          Average transaction: ₹{{ "{:,.0f}".format(avg_transaction) }}.
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel__head"><h3><i class="fa-solid fa-triangle-exclamation" style="color:#e8960a;"></i> Anomaly alerts</h3></div>
+        {% if anomalies %}
+          {% for a in anomalies %}
+          <div class="anomaly-row" style="color:var(--slate-700);border-color:var(--ivory-100);">
+            <span>{{ a.description }} <span style="color:var(--slate-500);">· {{ a.created_at.strftime('%d %b') }}</span></span>
+            <strong style="color:var(--red-600);">₹{{ "{:,.0f}".format(a.amount) }}</strong>
+          </div>
+          {% endfor %}
+        {% else %}
+        <p style="color:var(--slate-500);font-size:0.85rem;padding:8px 0;">No unusually large transactions detected in the last 90 days.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dash-grid" style="grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+      <!-- Donut: category spend this month -->
+      <div class="panel" style="display:flex;flex-direction:column;align-items:center;">
+        <div class="panel__head" style="width:100%;"><h3>This Month by Category</h3></div>
+        {% if donut_data %}
+        <canvas id="donutChart" style="max-width:280px;max-height:280px;margin:16px auto;"></canvas>
+        {% else %}
+        <p style="color:var(--ivory-400);padding:40px;">No debit transactions this month.</p>
+        {% endif %}
+      </div>
+
+      <!-- Bar: monthly trend -->
+      <div class="panel">
+        <div class="panel__head"><h3>Monthly Credits vs Debits</h3></div>
+        {% if monthly_trend %}
+        <canvas id="barChart" style="max-height:270px;"></canvas>
+        {% else %}
+        <p style="color:var(--ivory-400);padding:40px;">Not enough data yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Line: daily spend this month -->
+    <div class="panel" style="margin-bottom:24px;">
+      <div class="panel__head"><h3>Daily Spend This Month</h3></div>
+      {% if daily_spend %}
+      <canvas id="lineChart" style="max-height:220px;"></canvas>
+      {% else %}
+      <p style="color:var(--ivory-400);padding:24px;">No spending data for this month yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Category table -->
+    <div class="panel">
+      <div class="panel__head"><h3>Category Breakdown (Last 90 Days)</h3></div>
+      {% if category_spend %}
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--ivory-200);">
+            <th style="text-align:left;padding:10px 14px;">Category</th>
+            <th style="text-align:right;padding:10px 14px;">Total Spent</th>
+            <th style="padding:10px 14px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set max_spend = category_spend[0].total %}
+          {% for row in category_spend %}
+          <tr style="border-bottom:1px solid var(--ivory-100);">
+            <td style="padding:10px 14px;font-weight:600;">{{ row.category }}</td>
+            <td style="padding:10px 14px;text-align:right;color:var(--red-600);">₹{{ "%.2f"|format(row.total) }}</td>
+            <td style="padding:10px 14px;width:200px;">
+              <div style="background:var(--ivory-100);border-radius:4px;height:8px;">
+                <div style="background:var(--gold-500);border-radius:4px;height:8px;width:{{ ((row.total/max_spend)*100)|round }}%;"></div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--ivory-400);padding:24px;">No spending data in the last 90 days.</p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<script>
+{% if donut_data %}
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ donut_data | map(attribute='category') | list | tojson }},
+    datasets:[{ data: {{ donut_data | map(attribute='total') | list | tojson }},
+      backgroundColor:['#B8932A','#1A2B4B','#4CAF50','#E57373','#42A5F5','#AB47BC'],
+      borderWidth:2, borderColor:'#fff' }]
+  },
+  options:{ plugins:{ legend:{ position:'bottom', labels:{ font:{ size:11 } } } }, cutout:'62%' }
+});
+{% endif %}
+
+{% if monthly_trend %}
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ monthly_trend | map(attribute='month') | list | tojson }},
+    datasets:[
+      { label:'Credits', data: {{ monthly_trend | map(attribute='credits') | list | tojson }},
+        backgroundColor:'rgba(76,175,80,0.7)', borderRadius:4 },
+      { label:'Debits',  data: {{ monthly_trend | map(attribute='debits')  | list | tojson }},
+        backgroundColor:'rgba(229,115,115,0.7)', borderRadius:4 }
+    ]
+  },
+  options:{ plugins:{ legend:{ position:'top' } }, scales:{ y:{ beginAtZero:true } } }
+});
+{% endif %}
+
+{% if daily_spend %}
+new Chart(document.getElementById('lineChart'), {
+  type: 'line',
+  data: {
+    labels: {{ daily_spend | map(attribute='day') | list | tojson }},
+    datasets:[{ label:'Daily Spend (₹)',
+      data: {{ daily_spend | map(attribute='total') | list | tojson }},
+      borderColor:'#B8932A', backgroundColor:'rgba(184,147,42,0.1)',
+      tension:0.4, fill:true, pointRadius:4 }]
+  },
+  options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+});
+{% endif %}
+</script>
+{% endblock %}

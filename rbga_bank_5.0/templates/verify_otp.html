@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Verify OTP — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "transfer" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Verify OTP</h1><p>Enter the one-time password to confirm this transfer.</p></div>
+      <span class="status-pill status-pill--review"><i class="fa-solid fa-lock"></i> Pending Verification</span>
+    </div>
+
+    <div class="profile-grid">
+      <div class="panel" style="max-width:420px;">
+        <div class="panel__head"><h3>Enter 6-digit OTP</h3></div>
+        <form method="POST" action="{{ url_for('verify_transfer_otp', otp_id=otp_id) }}">
+          <div class="form-group">
+            <label for="otp_code">OTP Code</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-key field-icon"></i>
+              <input type="text" id="otp_code" name="otp_code" inputmode="numeric" maxlength="6"
+                     pattern="[0-9]{6}" placeholder="••••••" required autofocus
+                     style="letter-spacing:6px;font-size:1.1rem;">
+            </div>
+            <small style="color:var(--slate-500);">Valid for 5 minutes from when it was generated.</small>
+          </div>
+          <button type="submit" class="btn btn--gold" style="width:100%;">
+            <i class="fa-solid fa-circle-check"></i> Verify &amp; Complete Transfer
+          </button>
+        </form>
+        <a href="{{ url_for('transfer') }}" class="btn btn--ghost btn--block" style="margin-top:12px;">
+          <i class="fa-solid fa-arrow-left"></i> Cancel and start over
+        </a>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Where's my OTP?</h3></div>
+        <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:18px;font-size:0.88rem;color:var(--slate-600);line-height:1.7;">
+          <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+          This is an academic demo project — OTPs aren't sent via real SMS or
+          email. Check the <strong>terminal / console window</strong> where
+          you ran <code>python app.py</code>. The OTP was printed there when
+          you submitted the transfer.
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

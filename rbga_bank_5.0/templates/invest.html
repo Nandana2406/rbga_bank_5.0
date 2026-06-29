@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Smart Invest — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "invest" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div>
+        <h1><i class="fa-solid fa-chart-line" style="color:var(--gold-500);"></i> Smart Invest Hub</h1>
+        <p>Buy and sell virtual instruments with simulated live pricing, funded straight from your balance.</p>
+      </div>
+      <span class="status-pill status-pill--verified"><i class="fa-solid fa-shield-halved"></i> Virtual portfolio · demo only</span>
+    </div>
+
+    <!-- PORTFOLIO SUMMARY -->
+    <div class="summary-grid">
+      <div class="summary-card summary-card--balance">
+        <div class="summary-card__label"><i class="fa-solid fa-wallet"></i> Available balance</div>
+        <div class="summary-card__value">₹{{ "%.2f"|format(user.balance) }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card__label"><i class="fa-solid fa-vault"></i> Portfolio value</div>
+        <div class="summary-card__value">₹{{ "{:,.2f}".format(portfolio_value) }}</div>
+        <div class="summary-card__sub">Invested: ₹{{ "{:,.2f}".format(portfolio_invested) }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card__label"><i class="fa-solid fa-{{ 'arrow-trend-up' if portfolio_gain >= 0 else 'arrow-trend-down' }}"></i> Total gain/loss</div>
+        <div class="summary-card__value" style="color:{{ 'var(--green-600)' if portfolio_gain >= 0 else 'var(--red-600)' }};">
+          {{ '+' if portfolio_gain >= 0 else '' }}₹{{ "{:,.2f}".format(portfolio_gain) }}
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card__label"><i class="fa-solid fa-layer-group"></i> Holdings</div>
+        <div class="summary-card__value">{{ holdings|length }}</div>
+        <div class="summary-card__sub">across {{ instruments|length }} instruments</div>
+      </div>
+    </div>
+
+    <!-- INSTRUMENTS -->
+    <div class="section-block">
+      <div class="section-block__head"><h2 class="section-block__title">Available instruments</h2></div>
+      <div class="invest-grid">
+        {% for ins in instruments %}
+        <div class="instrument-card">
+          <div class="instrument-card__head">
+            <div class="instrument-card__icon"><i class="fa-solid {{ ins.icon }}"></i></div>
+            <div>
+              <div class="instrument-card__name">{{ ins.name }}</div>
+              <div class="instrument-card__meta">{{ ins.category }} · {{ ins.risk }} risk</div>
+            </div>
+          </div>
+          <div class="instrument-card__price">₹{{ "{:,.2f}".format(ins.price) }}</div>
+          <div class="instrument-card__change instrument-card__change--{{ 'up' if ins.change_pct >= 0 else 'down' }}">
+            <i class="fa-solid {{ 'fa-caret-up' if ins.change_pct >= 0 else 'fa-caret-down' }}"></i>
+            {{ ins.change_pct }}% today
+          </div>
+          <div class="instrument-card__actions">
+            <button type="button" class="btn btn--navy btn--sm invest-open-modal"
+                    data-action="buy" data-code="{{ ins.code }}" data-name="{{ ins.name }}" data-price="{{ ins.price }}">
+              <i class="fa-solid fa-plus"></i> Buy
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm invest-open-modal"
+                    data-action="sell" data-code="{{ ins.code }}" data-name="{{ ins.name }}" data-price="{{ ins.price }}">
+              <i class="fa-solid fa-minus"></i> Sell
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="content-row" style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;">
+      <!-- HOLDINGS -->
+      <div class="panel">
+        <div class="panel__head"><h3>Your holdings</h3></div>
+        {% if holdings %}
+          {% for h in holdings if h.units > 0 %}
+          <div class="holding-row">
+            <div>
+              <div class="holding-row__name">{{ h.instrument_name }}</div>
+              <div class="holding-row__meta">{{ "%.4f"|format(h.units) }} units · avg ₹{{ "{:,.2f}".format(h.avg_price) }}</div>
+            </div>
+            <div class="holding-row__value">
+              ₹{{ "{:,.2f}".format(h.current_value) }}
+              <div class="holding-row__gain--{{ 'up' if h.gain_loss >= 0 else 'down' }}" style="font-size:0.78rem;">
+                {{ '+' if h.gain_loss >= 0 else '' }}₹{{ "{:,.2f}".format(h.gain_loss) }} ({{ h.gain_loss_pct }}%)
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="empty-state">
+          <i class="fa-solid fa-chart-line"></i>
+          <p>You don't hold any investments yet. Tap Buy on an instrument above to get started.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- HISTORY -->
+      <div class="panel">
+        <div class="panel__head"><h3>Recent activity</h3></div>
+        {% if history %}
+          {% for h in history %}
+          <div class="holding-row">
+            <div>
+              <div class="holding-row__name">{{ 'Bought' if h.txn_type == 'buy' else 'Sold' }} {{ h.instrument_code }}</div>
+              <div class="holding-row__meta">{{ "%.4f"|format(h.units) }} units @ ₹{{ "{:,.2f}".format(h.price) }} · {{ h.created_at.strftime('%d %b %Y') }}</div>
+            </div>
+            <div class="holding-row__value">₹{{ "{:,.2f}".format(h.amount) }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="empty-state">
+          <i class="fa-solid fa-receipt"></i>
+          <p>No investment activity yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <p style="text-align:center;color:var(--slate-500);font-size:0.78rem;margin-top:18px;">
+      <i class="fa-solid fa-circle-info"></i> Prices are a deterministic simulation for demo purposes —
+      no real market data, brokerage, or securities are involved.
+    </p>
+  </main>
+</div>
+
+<!-- BUY / SELL MODAL -->
+<div class="invest-modal-backdrop" id="investModalBackdrop">
+  <div class="invest-modal">
+    <h3 id="investModalTitle" style="margin-bottom:4px;">Buy</h3>
+    <p id="investModalSub" style="color:var(--slate-500);font-size:0.85rem;margin-bottom:18px;"></p>
+    <form method="POST" action="{{ url_for('invest') }}">
+      <input type="hidden" name="action" id="investModalAction" value="buy">
+      <input type="hidden" name="instrument_code" id="investModalCode" value="">
+      <div class="form-group">
+        <label for="investModalAmount">Amount (₹)</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-indian-rupee-sign field-icon"></i>
+          <input type="number" id="investModalAmount" name="amount" min="1" step="0.01" placeholder="0.00" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn--gold btn--block" id="investModalSubmit">Confirm Buy</button>
+      <button type="button" class="btn btn--ghost btn--block" id="investModalCancel" style="margin-top:8px;">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const backdrop = document.getElementById("investModalBackdrop");
+  const title = document.getElementById("investModalTitle");
+  const sub = document.getElementById("investModalSub");
+  const actionInput = document.getElementById("investModalAction");
+  const codeInput = document.getElementById("investModalCode");
+  const submitBtn = document.getElementById("investModalSubmit");
+  const cancelBtn = document.getElementById("investModalCancel");
+
+  document.querySelectorAll(".invest-open-modal").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.action;
+      const code = btn.dataset.code;
+      const name = btn.dataset.name;
+      const price = parseFloat(btn.dataset.price);
+      title.textContent = (action === "buy" ? "Buy " : "Sell ") + name;
+      sub.textContent = "Current price: ₹" + price.toLocaleString("en-IN", {minimumFractionDigits: 2});
+      actionInput.value = action;
+      codeInput.value = code;
+      submitBtn.textContent = action === "buy" ? "Confirm Buy" : "Confirm Sell";
+      submitBtn.className = "btn btn--block " + (action === "buy" ? "btn--gold" : "btn--navy");
+      backdrop.classList.add("is-open");
+    });
+  });
+
+  if (cancelBtn) cancelBtn.addEventListener("click", () => backdrop.classList.remove("is-open"));
+  if (backdrop) backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("is-open"); });
+});
+</script>
+{% endblock %}

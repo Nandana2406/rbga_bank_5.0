@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Account Activity — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "activity" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Account Activity</h1><p>A security log of actions taken on your account.</p></div>
+      <span class="status-pill status-pill--verified"><i class="fa-solid fa-shield-halved"></i> {{ total }} events</span>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>Recent activity</h3></div>
+      {% if logs %}
+        <div class="txn-list">
+          {% for log in logs %}
+          <div class="txn-row">
+            <div class="txn-left">
+              <div class="txn-icon"><i class="fa-solid fa-shield-halved"></i></div>
+              <div class="txn-desc">
+                <strong>{{ log.action_name }}</strong>
+                <span>{{ log.created_at.strftime('%d %b %Y, %I:%M %p') }}{% if log.ip_address %} · {{ log.ip_address }}{% endif %}</span>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if total_pages > 1 %}
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:20px;">
+          {% if page > 1 %}
+          <a href="{{ url_for('activity', page=page-1) }}" class="btn btn--ghost btn--sm">&laquo; Previous</a>
+          {% endif %}
+          <span style="padding:8px 14px;color:var(--slate-500);font-size:0.88rem;">Page {{ page }} of {{ total_pages }}</span>
+          {% if page < total_pages %}
+          <a href="{{ url_for('activity', page=page+1) }}" class="btn btn--ghost btn--sm">Next &raquo;</a>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% else %}
+        <p style="color:var(--slate-500);font-size:0.9rem;padding:20px 0;">No activity recorded yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;font-size:0.85rem;color:var(--slate-600);line-height:1.7;">
+        <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+        This log records logins, password changes, transfers, and deposit/card
+        actions on your account — a simplified version of the audit trails
+        real banks use for compliance and fraud review.
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

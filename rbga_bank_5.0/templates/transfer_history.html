@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Transfer History — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "transfer_history" %}{% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Transfer History</h1><p>Your recent outgoing transfers.</p></div>
+      <a href="{{ url_for('transfer') }}" class="btn btn--gold btn--sm"><i class="fa-solid fa-paper-plane"></i> New Transfer</a>
+    </div>
+    <div class="panel">
+      {% if transfers %}
+      <table class="doc-table">
+        <thead><tr><th>Date</th><th>Beneficiary</th><th>Bank</th><th>Amount</th><th>Remarks</th><th>Reference</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for t in transfers %}
+          <tr>
+            <td>{{ t.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+            <td><strong>{{ t.ben_name }}</strong><br><small style="color:var(--slate-500);">{{ t.ben_acc }}</small></td>
+            <td>{{ t.bank_name }}</td>
+            <td class="txn-amount txn-amount--debit">-₹{{ "%.2f"|format(t.amount) }}</td>
+            <td>{{ t.remarks or '—' }}</td>
+            <td style="font-size:0.78rem;color:var(--slate-500);">{{ t.reference_no }}</td>
+            <td><span class="status-pill status-pill--verified" style="font-size:0.7rem;">{{ t.status.title() }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--slate-500);padding:30px 0;text-align:center;">No transfers made yet.</p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

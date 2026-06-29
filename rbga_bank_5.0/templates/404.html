@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — RBGA Bank{% endblock %}
+
+{% block content %}
+<div class="error-shell">
+  <h1>404</h1>
+  <h2>This page wandered off the ledger.</h2>
+  <p style="color:var(--slate-500);max-width:420px;margin:14px 0 28px;">
+    The page you're looking for doesn't exist or may have moved.
+  </p>
+  <a href="{{ url_for('index') }}" class="btn btn--navy">Back to home</a>
+</div>
+{% endblock %}

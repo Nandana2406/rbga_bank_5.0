@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}UPI QR Code — RBGA Bank{% endblock %}
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "upi_qr" %}{% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1><i class="fa-solid fa-qrcode" style="color:var(--gold-500);"></i> UPI QR Code</h1>
+           <p>Share your QR code to receive payments instantly.</p></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;">
+      <!-- QR Card -->
+      <div class="panel" style="flex:0 0 340px;text-align:center;">
+        <div style="background:linear-gradient(135deg,var(--navy-800),var(--navy-600));border-radius:var(--radius);padding:28px;margin-bottom:20px;">
+          <div style="background:white;border-radius:12px;padding:16px;display:inline-block;margin-bottom:12px;">
+            <div id="qrcode"></div>
+          </div>
+          <div style="color:white;">
+            <div style="font-size:1.1rem;font-weight:700;letter-spacing:0.5px;">{{ user.full_name.upper() }}</div>
+            <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-top:4px;">{{ upi_id }}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button onclick="downloadQR()" class="btn btn--gold btn--sm">
+            <i class="fa-solid fa-download"></i> Download QR
+          </button>
+          <button onclick="copyUPI()" class="btn btn--ghost btn--sm" id="copyBtn">
+            <i class="fa-solid fa-copy"></i> Copy UPI ID
+          </button>
+        </div>
+      </div>
+
+      <!-- Details & Instructions -->
+      <div style="flex:1;min-width:260px;">
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel__head"><h3>Your UPI Details</h3></div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <div style="font-size:0.78rem;color:var(--ivory-400);text-transform:uppercase;letter-spacing:0.5px;">UPI ID (VPA)</div>
+              <div style="font-weight:700;font-size:1rem;font-family:monospace;margin-top:2px;display:flex;align-items:center;gap:8px;">
+                {{ upi_id }}
+                <button onclick="copyUPI()" style="background:none;border:none;cursor:pointer;color:var(--gold-500);">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;color:var(--ivory-400);text-transform:uppercase;letter-spacing:0.5px;">Account Holder</div>
+              <div style="font-weight:600;margin-top:2px;">{{ user.full_name }}</div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;color:var(--ivory-400);text-transform:uppercase;letter-spacing:0.5px;">Account Number</div>
+              <div style="font-weight:600;font-family:monospace;margin-top:2px;">{{ user.account_number }}</div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;color:var(--ivory-400);text-transform:uppercase;letter-spacing:0.5px;">Bank / IFSC</div>
+              <div style="font-weight:600;margin-top:2px;">RBGA Bank · RBGA0001234</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head"><h3>How to Receive Money</h3></div>
+          <ol style="margin:0;padding-left:20px;line-height:2;font-size:0.9rem;color:var(--navy-600);">
+            <li>Share your QR code image or UPI ID with the sender.</li>
+            <li>They scan it using any UPI app (Google Pay, PhonePe, Paytm, etc.).</li>
+            <li>They enter the amount and confirm the payment.</li>
+            <li>Funds are credited to your RBGA account instantly.</li>
+          </ol>
+          <div style="margin-top:14px;background:#e8f5e9;border-radius:var(--radius-sm);padding:12px;font-size:0.83rem;color:#2e7d32;">
+            <i class="fa-solid fa-shield-halved"></i>
+            <strong>Demo note:</strong> This is a simulated UPI ID for the demo app. No real transactions occur.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const upiString = {{ upi_string | tojson }};
+const upiId     = {{ upi_id | tojson }};
+
+new QRCode(document.getElementById('qrcode'), {
+  text: upiString, width: 200, height: 200,
+  colorDark: '#1A2B4B', colorLight: '#ffffff',
+  correctLevel: QRCode.CorrectLevel.H
+});
+
+function copyUPI() {
+  navigator.clipboard.writeText(upiId).then(() => {
+    const btn = document.getElementById('copyBtn');
+    if (btn) { btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!'; setTimeout(()=>{ btn.innerHTML='<i class="fa-solid fa-copy"></i> Copy UPI ID'; }, 2000); }
+  });
+}
+
+function downloadQR() {
+  setTimeout(() => {
+    const canvas = document.querySelector('#qrcode canvas');
+    if (canvas) {
+      const link = document.createElement('a');
+      link.download = 'rbga_upi_qr.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  }, 200);
+}
+</script>
+{% endblock %}

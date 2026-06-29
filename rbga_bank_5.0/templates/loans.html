@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Loan Applications — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "loans" %}{% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Loan Applications</h1><p>Apply for a loan and track your applications.</p></div>
+    </div>
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>Apply for a loan</h3></div>
+        <form method="POST" action="{{ url_for('loans') }}">
+          <div class="form-group">
+            <label>Loan type</label>
+            <select name="loan_type" required style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.95rem;">
+              <option value="">-- Select type --</option>
+              <option>Personal</option><option>Home</option><option>Education</option>
+              <option>Vehicle</option><option>Business</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Loan amount (₹)</label>
+            <div class="input-wrap"><i class="fa-solid fa-indian-rupee-sign field-icon"></i>
+              <input type="number" name="amount" min="10000" step="1000" required placeholder="Min ₹10,000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Tenure (months)</label>
+            <select name="tenure_months" required style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.95rem;">
+              <option value="12">12 months (1 year)</option>
+              <option value="24">24 months (2 years)</option>
+              <option value="36">36 months (3 years)</option>
+              <option value="48">48 months (4 years)</option>
+              <option value="60">60 months (5 years)</option>
+              <option value="84">84 months (7 years)</option>
+              <option value="120">120 months (10 years)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Monthly income (₹)</label>
+            <div class="input-wrap"><i class="fa-solid fa-briefcase field-icon"></i>
+              <input type="number" name="monthly_income" min="0" step="100" placeholder="Your monthly income">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Purpose of loan</label>
+            <textarea name="purpose" rows="3" style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.95rem;resize:vertical;" placeholder="Briefly describe your loan purpose..."></textarea>
+          </div>
+          <button type="submit" class="btn btn--navy" style="width:100%;"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>My applications</h3></div>
+        {% if applications %}
+          {% for app in applications %}
+          <div style="border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>{{ app.loan_type }} Loan</strong>
+              <span class="status-pill {{ 'status-pill--verified' if app.status=='Approved' else 'status-pill--pending' if app.status=='Submitted' else 'status-pill--review' if app.status=='Under Review' else '' }}"
+                    style="{{ 'background:#fdecec;color:var(--red-600);' if app.status=='Rejected' else '' }}">
+                {{ app.status }}
+              </span>
+            </div>
+            <div style="font-size:0.88rem;color:var(--slate-600);">
+              Amount: <strong>₹{{ "%.0f"|format(app.amount) }}</strong> ·
+              Tenure: <strong>{{ app.tenure_months }} months</strong>
+            </div>
+            <div style="font-size:0.78rem;color:var(--slate-500);margin-top:4px;">
+              Applied: {{ app.applied_at.strftime('%d %b %Y') }}
+              {% if app.remarks %} · {{ app.remarks }}{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--slate-500);font-size:0.9rem;padding:20px 0;">No loan applications yet.</p>
+        {% endif %}
+
+        <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:16px;margin-top:12px;font-size:0.85rem;color:var(--slate-600);line-height:1.7;">
+          <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+          <strong>Loan interest rates:</strong><br>
+          • Personal: 10.5%–18% p.a.<br>
+          • Home: 8.5%–12% p.a.<br>
+          • Education: 8%–15% p.a.<br>
+          • Vehicle: 9%–14% p.a.<br>
+          • Business: 12%–20% p.a.
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

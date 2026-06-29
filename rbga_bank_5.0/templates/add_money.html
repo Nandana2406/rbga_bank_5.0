@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Add Money — RBGA Bank{% endblock %}
+{% block content %}
+<div class="dash-shell">
+  {% set active = "add_money" %}{% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-head">
+      <div><h1>Add Money</h1><p>Top up your account balance instantly.</p></div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>Add funds to your account</h3></div>
+        <form method="POST" action="{{ url_for('add_money') }}">
+          <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-indian-rupee-sign field-icon"></i>
+              <input type="number" id="amount" name="amount" min="1" max="200000" step="0.01" placeholder="0.00" required>
+            </div>
+            <small style="color:var(--slate-500);">Max per transaction: ₹2,00,000</small>
+          </div>
+          <div class="form-group">
+            <label for="method">Deposit method</label>
+            <select id="method" name="method" required style="width:100%;padding:10px 14px;border:1.5px solid var(--ivory-200);border-radius:var(--radius-sm);font-size:0.95rem;background:white;">
+              <option>UPI</option>
+              <option>Debit Card</option>
+              <option>Net Banking</option>
+              <option>Cash Deposit</option>
+              <option>Cheque</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--gold" style="width:100%;">
+            <i class="fa-solid fa-circle-plus"></i> Add Money
+          </button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Account info</h3></div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="summary-card summary-card--balance" style="margin:0;">
+            <div class="summary-card__label"><i class="fa-solid fa-wallet"></i> Current balance</div>
+            <div class="summary-card__value" style="font-size:1.5rem;">₹{{ "%.2f"|format(user.balance) }}</div>
+            <div class="summary-card__sub">{{ user.account_number }}</div>
+          </div>
+          <div style="background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:var(--radius-md);padding:18px;font-size:0.88rem;color:var(--slate-600);line-height:1.7;">
+            <i class="fa-solid fa-circle-info" style="color:var(--blue-600);"></i>
+            This is a simulated deposit for demo purposes — no real payment
+            gateway is connected. Money is credited to your balance instantly.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
